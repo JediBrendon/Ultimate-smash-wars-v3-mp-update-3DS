@@ -12,7 +12,8 @@ jobs:
         shell: bash
         run: |
           set -e
-          Z=$(find . -name 'lsw_next.zip' -not -path './.git/*' | head -1)
+          Z=$(find . -name 'lsw_3ds.zip' -not -path './.git/*' | head -1)
+          [ -n "$Z" ] || Z=$(find . -name 'lsw_next.zip' -not -path './.git/*' | head -1)
           [ -n "$Z" ] || Z=$(find . -name 'lsw_unlocked.zip' -not -path './.git/*' | head -1)
           [ -n "$Z" ] || Z=$(find . -name 'lsw_project.zip' -not -path './.git/*' | head -1)
           if [ -n "$Z" ]; then
@@ -29,7 +30,7 @@ jobs:
               if [ -z "$best" ] || [[ "$id" > "$bestid" ]]; then best="$d"; bestid="$id"; fi
             done
           fi
-          if [ -z "$best" ] || [ ! -f "$best/Makefile.3ds" ]; then echo "::error::NO Makefile.3ds FOUND - upload lsw_project.zip, lsw_unlocked.zip or lsw_next.zip to the repo"; exit 1; fi
+          if [ -z "$best" ] || [ ! -f "$best/Makefile.3ds" ]; then echo "::error::NO Makefile.3ds FOUND - upload lsw_3ds.zip to the repo"; exit 1; fi
           missing=""
           for f in source/model_data.h source/model.c source/game.c source/app.c source/render.c source/main_3ds.c source/props.h source/data_gen.c gfx_pngs.tar icon.png BUILD_ID.txt; do [ -f "$best/$f" ] || missing="$missing $f"; done
           if [ -n "$missing" ]; then echo "::error::Files missing from the project:$missing"; echo "Folder $best contains:"; ls -la "$best" "$best/source" 2>&1 | head -60; exit 1; fi
